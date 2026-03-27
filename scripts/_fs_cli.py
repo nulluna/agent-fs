@@ -446,12 +446,18 @@ def read_preview(path: Path, max_bytes: int, max_lines: int) -> dict[str, Any]:
 
 def count_lines(path: Path) -> int:
     count = 0
+    saw_bytes = False
+    last_byte = b""
     try:
         with path.open("rb") as handle:
             for chunk in iter(lambda: handle.read(8192), b""):
+                saw_bytes = True
                 count += chunk.count(b"\n")
+                last_byte = chunk[-1:]
     except OSError as exc:
         raise CliError("READ_ERROR", str(exc), "file") from exc
+    if saw_bytes and last_byte != b"\n":
+        count += 1
     return count
 
 
